@@ -1,0 +1,21 @@
+# Requirements for Multi-Processing Employee Data Generator
+# Optimized for Python 3.12.6 on c6g.8xlarge (32 vCPUs, 64GB RAM)
+
+# MongoDB Driver
+pymongo>=4.6.0
+
+# Data Generation
+Faker>=20.1.0
+
+# System Monitoring & Performance
+psutil>=5.9.0
+
+# Type Hinting (enhanced in Python 3.12)
+typing-extensions>=4.8.0
+
+# Date and time handling
+python-dateutil>=2.8.0
+
+# MongoDB Compression Support (for optimal performance)
+zstandard>=0.22.0
+python-snappy>=0.7.1

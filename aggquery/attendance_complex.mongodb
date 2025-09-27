@@ -1,0 +1,79 @@
+[
+  {
+    "$match": {
+      "date": {
+        "$gte": { "$date": "2025-01-01T00:00:00Z" },
+        "$lte": { "$date": "2025-01-05T23:59:59Z" }
+      }
+    }
+  },
+  {
+    "$group": {
+      "_id": {
+        "employee_id": "$employee_id",
+        "status": "$status"
+      },
+      "days": { "$sum": 1 }
+    }
+  },
+  {
+    "$group": {
+      "_id": "$_id.employee_id",
+      "totalDays": { "$sum": "$days" },
+      "byStatus": {
+        "$push": {
+          "status": "$_id.status",
+          "days": "$days"
+        }
+      }
+    }
+  },
+  {
+    "$addFields": {
+      "absentDays": {
+        "$reduce": {
+          "input": "$byStatus",
+          "initialValue": 0,
+          "in": {
+            "$add": [
+              "$$value",
+              {
+                "$cond": [
+                  { "$in": [ "$$this.status", [ "Absent", "HolidayAbsent", "Unexcused" ] ] },
+                  "$$this.days",
+                  0
+                ]
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  {
+    "$sort": { "absentDays": -1 }
+  },
+  {
+    "$lookup": {
+      "from": "employees",
+      "localField": "_id",
+      "foreignField": "employee_id",
+      "as": "employee"
+    }
+  },
+  {
+    "$unwind": "$employee"
+  },
+  {
+    "$project": {
+      "_id": 0,
+      "employee_id": "$_id",
+      "name": {
+        "$concat": [ "$employee.first_name", " ", "$employee.last_name" ]
+      },
+      "absentDays": 1,
+      "totalDays": 1,
+      "byStatus": 1
+    }
+  }
+]

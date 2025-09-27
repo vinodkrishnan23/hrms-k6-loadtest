@@ -1,0 +1,110 @@
+[
+  {
+    "$match": {
+      "certifications": {
+        "$elemMatch": {
+          "name": {
+            "$in": [
+              "Extend 24/7 Functionalities",
+              "Synergize Next-Generation Technologies"
+            ]
+          }
+        }
+      },
+      "$expr": {
+        "$gt": [
+          {
+            "$size": {
+              "$filter": {
+                "input": "$project_history",
+                "as": "p",
+                "cond": {
+                  "$and": [
+                    {
+                      "$ifNull": [
+                        "$$p.start_date",
+                        false
+                      ]
+                    },
+                    {
+                      "$ifNull": [
+                        "$$p.end_date",
+                        false
+                      ]
+                    },
+                    {
+                      "$lt": [
+                        "$$p.start_date",
+                        { "$dateFromString": { "dateString": "2024-12-31T00:00:00Z" } }
+                      ]
+                    },
+                    {
+                      "$gt": [
+                        "$$p.end_date",
+                        { "$dateFromString": { "dateString": "2024-01-01T00:00:00Z" } }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          0
+        ]
+      }
+    }
+  },
+  {
+    "$addFields": {
+      "projectsInRange": {
+        "$filter": {
+          "input": "$project_history",
+          "as": "p",
+          "cond": {
+            "$and": [
+              {
+                "$lt": [
+                  "$$p.start_date",
+                  { "$dateFromString": { "dateString": "2024-12-31T00:00:00Z" } }
+                ]
+              },
+              {
+                "$gt": [
+                  "$$p.end_date",
+                  { "$dateFromString": { "dateString": "2024-01-01T00:00:00Z" } }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  {
+    "$addFields": {
+      "projCountInRange": {
+        "$size": "$projectsInRange"
+      },
+      "lastProjectEnd": {
+        "$max": "$projectsInRange.end_date"
+      }
+    }
+  },
+  {
+    "$project": {
+      "_id": 0,
+      "employee_id": 1,
+      "first_name": 1,
+      "last_name": 1,
+      "projCountInRange": 1,
+      "lastProjectEnd": 1,
+      "certifications": 1
+    }
+  },
+  {
+    "$sort": {
+      "projCountInRange": -1,
+      "lastProjectEnd": -1
+    }
+  }
+]

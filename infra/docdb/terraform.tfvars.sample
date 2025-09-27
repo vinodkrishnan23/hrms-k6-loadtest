@@ -1,0 +1,23 @@
+# DocumentDB Terraform Configuration Sample
+# Copy this file to terraform.tfvars and customize with your actual values
+
+# AWS Configuration
+aws_region = "ap-south-1"  # Change to your preferred AWS region
+
+# DocumentDB Cluster Configuration
+cluster_name    = "my-docdb-cluster"           # Your DocumentDB cluster name
+master_username = "docdbadmin"                 # Master username for DocumentDB
+master_password = "CHANGE_ME_SECURE_PASSWORD"  # CHANGE THIS: Your secure password
+
+# Required: Specify your existing infrastructure
+vpc_id                  = "vpc-xxxxxxxxx"              # Replace with your VPC ID
+docdb_subnet_group_name = "my-docdb-subnet-group"      # Replace with your DocumentDB subnet group name
+security_group_ids      = ["sg-xxxxxxxxx"]             # Replace with your security group IDs
+
+# Instance Configuration
+replica_count = 1  # Number of replica instances (0-15)
+
+# Tags Configuration
+owner     = "your.name@company.com"    # Replace with your name/email
+expire_on = "2024-12-31"              # Replace with your desired expiration date
+purpose   = "load-testing"            # Replace with your project purpose

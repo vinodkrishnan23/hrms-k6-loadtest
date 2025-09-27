@@ -1,0 +1,34 @@
+# MongoDB Atlas Terraform Configuration Sample
+# Copy this file to terraform.tfvars and customize with your actual values
+
+# MongoDB Atlas API Keys - CHANGE THESE TO YOUR ACTUAL VALUES
+atlas_public_key  = "YOUR_ATLAS_PUBLIC_KEY"     # Your MongoDB Atlas Public API Key
+atlas_private_key = "YOUR_ATLAS_PRIVATE_KEY"    # Your MongoDB Atlas Private API Key
+
+# MongoDB Atlas Project ID (find this in Atlas console under Project Settings)
+atlas_project_id = "YOUR_PROJECT_ID"  # Replace with your actual Atlas Project ID
+
+# Cluster Configuration
+cluster_name               = "my-atlas-cluster"  # Your cluster name
+region                    = "AP_SOUTH_1"         # AWS region (AP_SOUTH_1, US_EAST_1, etc.)
+mongo_db_major_version    = "8.0"               # MongoDB version
+provider_instance_size_name = "M50"             # Instance size (M10, M20, M30, M40, M50, etc.)
+
+# Storage Configuration
+disk_size_gb = 320  # Storage size in GB
+
+# Auto-scaling Configuration
+auto_scaling_compute_enabled                      = true   # Enable compute auto-scaling
+auto_scaling_compute_scale_down_enabled          = true   # Enable scale-down
+provider_auto_scaling_compute_min_instance_size  = "M40"  # Minimum instance size
+provider_auto_scaling_compute_max_instance_size  = "M80"  # Maximum instance size
+
+# Advanced Configuration
+oplog_size_mb = 2048  # Oplog size in MB
+
+# Database User Configuration
+admin_username = "adminroot"                    # Admin username
+admin_password = "CHANGE_ME_SECURE_PASSWORD"    # CHANGE THIS: Your secure password
+
+# Tags Configuration
+pause_from_date = "2025-12-31"  # Date to pause cluster (YYYY-MM-DD format)

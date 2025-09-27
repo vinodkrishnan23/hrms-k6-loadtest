@@ -1,0 +1,143 @@
+[
+  {
+    "$match": {
+      "employee_id": {
+        "$in": [
+          100001, 100002, 100003, 100010, 100011,
+          100012, 100016, 100019, 100022, 100024,
+          100025, 100027, 100029, 100034, 100056,
+          100100, 100876, 100581, 100224, 100355,
+          100815, 100811, 100272, 100401, 100639,
+          100155, 100379, 100219, 100176, 100453,
+          100465, 100575, 100528, 100566, 100890,
+          100603, 100494, 100500, 100172, 100239,
+          100838, 100768, 100435, 100696, 100214,
+          100671, 100311, 100821, 100368, 100484,
+          100223, 100427, 100691, 100172, 100681,
+          100466, 100808, 100239, 100860, 100168,
+          100747, 100522, 100197, 100855, 100657,
+          100499, 100305, 100702, 100783, 100318,
+          100252, 100672, 100284, 100387, 100764,
+          100259, 100143, 100647, 100563, 100622,
+          100812, 100326, 100409, 100679, 100534,
+          100451, 100285, 100631, 100706, 100491,
+          100172, 100576, 100609, 100588, 100731,
+          100428, 100347, 100371, 100266, 100849,
+          100533, 100478, 100690, 100318, 100636,
+          100445, 100598, 100665, 100384, 100734,
+          100520, 100427, 100691, 100172, 100681
+        ]
+      }
+    }
+  },
+  {
+    "$lookup": {
+      "from": "feedback",
+      "let": { "eid": "$employee_id" },
+      "pipeline": [
+        {
+          "$match": {
+            "$expr": { "$eq": ["$employee_id", "$$eid"] }
+          }
+        },
+        { "$sort": { "review_date": -1 } },
+        { "$limit": 12 },
+        {
+          "$project": {
+            "_id": 0,
+            "rating": 1,
+            "review_date": 1,
+            "comments": 1,
+            "review_type": 1
+          }
+        }
+      ],
+      "as": "recentFeedback"
+    }
+  },
+  {
+    "$lookup": {
+      "from": "attendance",
+      "let": { "eid": "$employee_id" },
+      "pipeline": [
+        {
+          "$match": {
+            "$expr": { "$eq": ["$employee_id", "$$eid"] }
+          }
+        },
+        {
+          "$match": {
+            "date": { "$gte": { "$date": "2025-06-01T00:00:00Z" } }
+          }
+        },
+        {
+          "$group": {
+            "_id": "$status",
+            "days": { "$sum": 1 }
+          }
+        },
+        {
+          "$project": {
+            "status": "$_id",
+            "days": 1,
+            "_id": 0
+          }
+        }
+      ],
+      "as": "attendanceSummary"
+    }
+  },
+  {
+    "$lookup": {
+      "from": "payroll",
+      "let": { "eid": "$employee_id" },
+      "pipeline": [
+        {
+          "$match": {
+            "$expr": { "$eq": ["$employee_id", "$$eid"] }
+          }
+        },
+        { "$sort": { "pay_date": -1 } },
+        { "$limit": 12 },
+        {
+          "$project": {
+            "pay_date": 1,
+            "base_salary_inr": 1,
+            "net_pay_inr": 1,
+            "deductions_inr": 1,
+            "bonus_inr": 1,
+            "_id": 0
+          }
+        }
+      ],
+      "as": "recentPayrolls"
+    }
+  },
+  {
+    "$lookup": {
+      "from": "departments",
+      "localField": "department_id",
+      "foreignField": "_id",
+      "as": "department"
+    }
+  },
+  {
+    "$unwind": {
+      "path": "$department",
+      "preserveNullAndEmptyArrays": true
+    }
+  },
+  {
+    "$project": {
+      "_id": 0,
+      "employee_id": 1,
+      "name": { "$concat": ["$first_name", " ", "$last_name"] },
+      "job_title": 1,
+      "department": "$department.department_name",
+      "recentFeedback": 1,
+      "attendanceSummary": 1,
+      "recentPayrolls": 1
+    }
+  }
+]
+

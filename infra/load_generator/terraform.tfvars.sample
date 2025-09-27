@@ -1,0 +1,24 @@
+# Load Generator EC2 Instance Terraform Configuration Sample
+# Copy this file to terraform.tfvars and customize with your actual values
+
+# AWS Configuration
+aws_region = "ap-south-1"  # Change to your preferred AWS region
+
+# Network Configuration - CHANGE THESE TO YOUR ACTUAL VALUES
+vpc_name                 = "my-vpc"        # Name tag of your VPC
+subnet_availability_zone = "ap-south-1a"  # Your preferred availability zone
+security_group_name      = "my-ec2-sg"    # Name of your existing security group
+
+# EC2 Instance Configuration
+instance_type = "c5a.8xlarge"           # Instance type for load testing
+ssh_key_name  = "my-ssh-key-pair"       # CHANGE THIS: Your EC2 SSH key pair name
+
+# Storage Configuration
+volume_size = 200   # Root volume size in GB
+volume_type = "gp3" # EBS volume type
+
+# Tags Configuration
+purpose       = "load-testing"           # Purpose of the instance
+expire_on     = "2025-12-31"            # Expiration date (YYYY-MM-DD)
+owner         = "your.name@company.com"  # Your name/email
+instance_name = "my-loadtest-server"     # Name tag for the EC2 instance
